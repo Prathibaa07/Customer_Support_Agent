@@ -71,7 +71,7 @@ class SupportAgent:
         if self._client is None:
             from openai import OpenAI  # imported lazily so offline commands don't need it
 
-            self._client = OpenAI(api_key=self.settings.require_openai_key(), max_retries=2, timeout=90)
+            self._client = OpenAI(api_key=self.settings.require_openai_key(), base_url="https://openrouter.ai/api/v1", max_retries=2, timeout=90)
         return self._client
 
     # ------------------------------------------------------------------ helpers
@@ -85,7 +85,7 @@ class SupportAgent:
             "parallel_tool_calls": True,
             "store": False,  # don't keep conversation state on OpenAI's servers
         }
-        if self.settings.openai_reasoning_effort:
+        if self.settings.openai_reasoning_effort and self.settings.openai_reasoning_effort.lower() != "none":
             kwargs["reasoning"] = {"effort": self.settings.openai_reasoning_effort}
             # With store=False, reasoning items must be passed back in encrypted form.
             kwargs["include"] = ["reasoning.encrypted_content"]
